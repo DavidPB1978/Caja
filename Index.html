@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Caja Taxi 14" />
+  <title>Caja Taxi — Licencia 14</title>
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --card: #161920;
+      --card-2: #1f2430;
+      --text: #f5f7fa;
+      --muted: #9aa4b4;
+      --accent: #d48c46;
+      --accent-2: #f2b46b;
+      --danger: #e5534b;
+      --ok: #3fb950;
+      --blue: #2f81f7;
+      --border: rgba(255,255,255,0.1);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.3;
+      overflow-x: hidden;
+    }
+    .app { max-width: 720px; margin: 0 auto; padding: 8px 10px 28px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 10px; margin-bottom: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .avatar-box {
+      position: relative; width: 48px; height: 48px; border-radius: 10px;
+      overflow: hidden; border: 1.5px solid var(--accent); background: #000;
+      flex-shrink: 0; cursor: pointer;
+    }
+    .avatar-box img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+    .license-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .license-title {
+      font-size: 15px; font-weight: 800; color: var(--accent-2); margin: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .license-edit-inline {
+      width: 100%; max-width: 190px; padding: 5px 8px; border-radius: 8px;
+      background: #0f131b; color: var(--accent-2); border: 1.5px solid var(--accent-2);
+      font-size: 14px; font-weight: 800;
+    }
+    .sub { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .top-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .single-person-bar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .combo-input {
+      flex: 1; min-width: 0;
+      width: 100%; padding: 9px 12px; border-radius: 9px;
+      background: var(--card-2); color: var(--text); border: 1.5px solid var(--accent-2);
+      font-size: 16px; font-weight: 800;
+    }
+    .combo-input:focus {
+      outline: none; background: #0f131b; color: var(--accent-2);
+    }
+
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
+    .tab-btn { padding: 8px 4px; text-align: center; font-size: 12px; border-radius: 9px; white-space: nowrap; }
+    .tab-btn.active { background: var(--accent); color: #111; border: none; font-weight: 700; }
+    button, input, select { font: inherit; border-radius: 9px; border: 1px solid var(--border); }
+    button { background: var(--card-2); color: var(--text); padding: 6px 9px; cursor: pointer; font-weight: 600; font-size: 12px; }
+    button.primary { background: var(--accent); color: #111; border: none; font-size: 14px; font-weight: 800; padding: 11px 14px; }
+    button.danger { background: rgba(229,83,75,0.18); color: #ff8b85; padding: 4px 8px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+    .date-strip { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .date-strip input[type="date"] { flex: 1; padding: 7px 9px; font-size: 13px; background: var(--card-2); color: var(--text); }
+
+    .hero-kpi {
+      background: linear-gradient(135deg, rgba(212,140,70,0.28), rgba(31,36,48,0.98));
+      border: 2px solid var(--accent-2);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 8px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+    }
+    .hero-kpi .k-label {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .hero-kpi .k-val {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--text);
+      margin-top: 4px;
+      letter-spacing: -0.5px;
+    }
+    .hero-kpi .k-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    .kpis-four { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .kpi { background: var(--card-2); border-radius: 10px; padding: 9px 10px; border: 1px solid var(--border); }
+    .kpi .k-label { font-size: 12px; color: var(--accent-2); font-weight: 800; }
+    .kpi .k-val { font-size: 20px; font-weight: 900; margin-top: 2px; color: var(--text); }
+    .kpi .k-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .calc-box { background: #12151c; border: 1px solid rgba(212,140,70,0.35); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+    .calc-title { font-size: 13px; font-weight: 800; color: var(--accent-2); margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
+
+    .pay-toggle-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .pay-btn {
+      padding: 10px 8px; border-radius: 10px; font-size: 13px; font-weight: 800;
+      border: 1.5px solid var(--border); background: var(--card-2); color: var(--text);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .pay-btn.active-cash { background: #1f3a27; border-color: var(--ok); color: #8ef5a0; }
+    .pay-btn.active-card { background: #1b2c47; border-color: var(--blue); color: #8ec0ff; }
+
+    .mode-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .mode-pill {
+      padding: 8px 6px; border-radius: 9px; font-size: 12px; font-weight: 700;
+      background: var(--card-2); color: var(--muted); border: 1px solid var(--border); text-align: center;
+    }
+    .mode-pill.active { background: rgba(212,140,70,0.18); color: var(--accent-2); border-color: var(--accent); }
+
+    .split-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
+    .field-tab {
+      background: var(--card-2); border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; cursor: pointer; text-align: left;
+    }
+    .field-tab.active-field { border-color: var(--accent-2); background: #222736; }
+    .field-tab .ft-label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 2px; }
+    .field-tab .ft-val { font-size: 18px; font-weight: 800; color: var(--text); }
+
+    .calc-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    input, select { width: 100%; padding: 9px 10px; background: var(--card-2); color: var(--text); font-size: 15px; }
+    input.direct-num {
+      font-size: 16px; font-weight: 800; padding: 8px 10px;
+      background: #0f131b; color: var(--accent-2); border: 1px solid rgba(255,255,255,0.16);
+    }
+    input.big-num { font-size: 18px; font-weight: 700; padding: 10px; }
+
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+    .key-btn {
+      padding: 12px 6px; font-size: 18px; font-weight: 800; border-radius: 10px;
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .key-btn:active { background: #2d3548; }
+    .key-btn.key-fn { font-size: 13px; color: var(--muted); }
+
+    .calc-preview { font-size: 13px; color: var(--accent-2); font-weight: 800; margin: 4px 0 8px; }
+    .calc-actions { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; }
+    .list-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 600px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; } }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="avatar-box" id="avatarBox" role="button" tabindex="0" title="Cambiar foto">
+        <img id="avatarImg" alt="Avatar" />
+      </div>
+      <input id="avatarInput" type="file" accept="image/*" class="hidden" />
+      <div style="min-width:0; flex:1;">
+        <div class="license-row">
+          <h1 class="license-title" id="licenseDisplay">LICENCIA 14</h1>
+          <input type="text" class="license-edit-inline hidden" id="licenseEditInput" placeholder="LICENCIA 14" aria-label="Editar licencia" />
+        </div>
+        <div class="sub"><span id="activeProfileLabel"></span> · <span id="saveStatus" style="color:var(--ok);">Guardado</span></div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="btnEditLicense">✏️ Lic.</button>
+      <button type="button" id="btnResetAvatar">14G</button>
+    </div>
+  </div>
+
+  <div class="single-person-bar">
+    <input
+      type="text"
+      class="combo-input"
+      id="personComboInput"
+      list="personNameOptions"
+      placeholder="Escribe o elige nombre y apellidos..."
+      autocomplete="name"
+      aria-label="Nombre de facturación"
+    />
+    <datalist id="personNameOptions"></datalist>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tab-dia" data-tab="dia">🚕 Hoy</button>
+    <button type="button" class="tab-btn" id="tab-resumen" data-tab="resumen">📅 Sem/Mes</button>
+    <button type="button" class="tab-btn" id="tab-gastos" data-tab="gastos">⛽ Gastos</button>
+    <button type="button" class="tab-btn" id="tab-asesor" data-tab="asesor">📄 Asesor</button>
+  </div>
+
+  <div class="panel" id="panel-dia">
+    <div class="date-strip">
+      <input type="date" id="workDate" />
+      <button type="button" id="btnGoToday">Hoy</button>
+    </div>
+
+    <div class="hero-kpi">
+      <div class="k-label">Total general de todo</div>
+      <div class="k-val" id="dayTotalMeter">0,00 €</div>
+      <div class="k-sub" id="dayMeterSub">Taxímetro: 0,00 € · Propinas: 0,00 € · 0 carreras</div>
+    </div>
+
+    <div class="kpis-four">
+      <div class="kpi">
+        <div class="k-label">Total de efectivo</div>
+        <div class="k-val" id="dayCash">0,00 €</div>
+        <div class="k-sub" id="dayCashSub">Tax.: 0,00 € · Prop.: 0,00 €</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Total de tarjeta (TPV)</div>
+        <div class="k-val" id="dayCard">0,00 €</div>
+        <div class="k-sub" id="dayCardSub">Tax.: 0,00 € · Prop.: 0,00 €</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Total de propinas</div>
+        <div class="k-val" id="dayTips">0,00 €</div>
+        <div class="k-sub">Suma de propinas del día</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Total gastos combustible y lavado</div>
+        <div class="k-val" id="dayExpenses">0,00 €</div>
+        <div class="k-sub" id="dayNetSub">Neto: 0,00 €</div>
+      </div>
+    </div>
+
+    <div class="calc-box">
+      <div class="calc-title">
+        <span>Calculadora de carrera</span>
+        <span id="calcCount" style="font-size:11px;color:var(--muted);">0 carreras</span>
+      </div>
+
+      <div class="pay-toggle-row">
+        <button type="button" class="pay-btn active-cash" id="btnPayCash" data-pay="Efectivo">💵 PAGO EFECTIVO</button>
+        <button type="button" class="pay-btn" id="btnPayCard" data-pay="Tarjeta">💳 PAGO TARJETA</button>
+      </div>
+
+      <div class="mode-bar">
+        <button type="button" class="mode-pill" id="modeBtnMeter" data-mode="meter">Solo taxímetro</button>
+        <button type="button" class="mode-pill active" id="modeBtnTotal" data-mode="total">Importe real + total cobrado</button>
+      </div>
+      <select id="rideMethod" class="hidden"><option value="Efectivo">Efectivo</option><option value="Tarjeta">Tarjeta</option></select>
+      <select id="tipMode" class="hidden"><option value="total">Taxímetro + total cobrado</option><option value="meter">Taxímetro</option></select>
+
+      <div class="split-tabs">
+        <div class="field-tab active-field" id="fieldTab1" data-field="val1">
+          <span class="ft-label" id="fareLabel">Importe real taxímetro (€)</span>
+          <span class="ft-val" id="dispVal1">0,00 €</span>
+        </div>
+        <div class="field-tab" id="fieldTab2" data-field="val2">
+          <span class="ft-label" id="tipLabel">Total cobrado al cliente (€)</span>
+          <span class="ft-val" id="dispVal2">0,00 €</span>
+        </div>
+      </div>
+
+      <div class="calc-row-2">
+        <div><input class="direct-num" type="text" inputmode="none" id="rideFare" placeholder="8,40" aria-label="Importe real taxímetro" /></div>
+        <div><input class="direct-num" type="text" inputmode="none" id="rideTip" placeholder="12,00" aria-label="Total cobrado al cliente" /></div>
+      </div>
+
+      <div class="keypad">
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key=",">,</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn key-fn" id="btnKeyBack">⌫ Borrar</button>
+      </div>
+
+      <div class="calc-preview" id="tipPreview">Total cobrado: 0,00 € · Taxímetro: 0,00 € · Propina: 0,00 €</div>
+      <div class="calc-actions">
+        <button type="button" class="primary" id="btnAddRide">+ Guardar carrera</button>
+        <button type="button" id="btnClearCalc">Limpiar</button>
+      </div>
+    </div>
+
+    <div class="list-header">
+      <span>Carreras del día</span>
+      <button type="button" id="btnExportDay" style="padding:4px 8px;font-size:11px;">Cierre día (.txt)</button>
+    </div>
+    <table>
+      <thead><tr><th>Hora</th><th>Pago</th><th>Tax.</th><th>Prop.</th><th>Total</th><th></th></tr></thead>
+      <tbody id="ridesBody"></tbody>
+    </table>
+  </div>
+
+  <div class="panel hidden" id="panel-resumen">
+    <div class="calc-title"><span>Resumen Semanal (Lunes a Domingo)</span><span id="weekRange" style="font-size:11px;color:var(--muted);"></span></div>
+    <div class="grid-4" style="margin-bottom:14px;">
+      <div class="kpi"><div class="k-label">Cobrado Semana</div><div class="k-val" id="weekTotal">0,00 €</div></div>
+      <div class="kpi"><div class="k-label">Tax. / TPV</div><div class="k-val" id="weekPay" style="font-size:12px;">0 € / 0 €</div></div>
+      <div class="kpi"><div class="k-label">Gastos Semana</div><div class="k-val" id="weekExp">0,00 €</div></div>
+      <div class="kpi"><div class="k-label">Neto Semana</div><div class="k-val" id="weekNet">0,00 €</div></div>
+    </div>
+    <div class="calc-title"><span>Resumen Mensual</span><span id="monthLabel" style="font-size:11px;color:var(--muted);"></span></div>
+    <div class="grid-4">
+      <div class="kpi"><div class="k-label">Cobrado Mes</div><div class="k-val" id="monthTotal">0,00 €</div></div>
+      <div class="kpi"><div class="k-label">Tax. / TPV</div><div class="k-val" id="monthPay" style="font-size:12px;">0 € / 0 €</div></div>
+      <div class="kpi"><div class="k-label">Gastos Mes</div><div class="k-val" id="monthExp">0,00 €</div></div>
+      <div class="kpi"><div class="k-label">Neto Mes</div><div class="k-val" id="monthNet">0,00 €</div></div>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="panel-gastos">
+    <div class="grid-3" style="margin-bottom:10px;">
+      <div class="kpi"><div class="k-label">Gastos Día</div><div class="k-val" id="expDay">0,00 €</div></div>
+      <div class="kpi"><div class="k-label">Gastos Semana</div><div class="k-val" id="expWeek">0,00 €</div></div>
+      <div class="kpi"><div class="k-label">Gastos Mes</div><div class="k-val" id="expMonth">0,00 €</div></div>
+    </div>
+    <div class="calc-box">
+      <div class="calc-title"><span>Nuevo gasto (Combustible / Lavado)</span></div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div><label>Fecha</label><input type="date" id="expDate" /></div>
+        <div><label>Tipo</label><select id="expType"><option value="Combustible">Combustible</option><option value="Lavado">Lavado</option></select></div>
+        <div><label>Importe (€)</label><input class="big-num" type="number" inputmode="decimal" step="0.01" id="expAmount" placeholder="0.00" /></div>
+        <div><label>Nota</label><input type="text" id="expNote" placeholder="Ej. Repsol / Lavado" /></div>
+      </div>
+      <button type="button" class="primary" style="width:100%;" id="btnAddExpense">+ Guardar gasto</button>
+    </div>
+    <table>
+      <thead><tr><th>Fecha</th><th>Tipo</th><th>Nota</th><th>Importe</th><th></th></tr></thead>
+      <tbody id="expensesBody"></tbody>
+    </table>
+  </div>
+
+  <div class="panel hidden" id="panel-asesor">
+    <div class="calc-title"><span>Informes para el asesor y copia de seguridad</span></div>
+    <p class="sub" style="margin-top:0;">Documento: <strong id="exportProfileName"></strong> · <strong id="exportLicenseName"></strong></p>
+    <div class="grid-2">
+      <div><label>Mes del informe</label><input type="month" id="reportMonth" /></div>
+      <div><label>Restaurar copia (.json)</label><input type="file" accept=".json,application/json" id="importJsonInput" /></div>
+    </div>
+    <div class="actions-row">
+      <button type="button" class="primary" id="btnExportCSV">📊 Excel (.csv)</button>
+      <button type="button" id="btnExportWord">📝 Word (.doc)</button>
+      <button type="button" id="btnExportJSON">💾 Copia (.json)</button>
+      <button type="button" id="btnShareApp">🔗 Compartir</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" fill="#090a0d"/><line x1="36" y1="42" x2="204" y2="168" stroke="#c88246" stroke-width="14" stroke-linecap="round"/><line x1="204" y1="42" x2="36" y2="168" stroke="#c88246" stroke-width="14" stroke-linecap="round"/><circle cx="32" cy="38" r="11" fill="#c88246"/><circle cx="28" cy="52" r="10" fill="#c88246"/><circle cx="208" cy="38" r="11" fill="#c88246"/><circle cx="212" cy="52" r="10" fill="#c88246"/><circle cx="32" cy="172" r="11" fill="#c88246"/><circle cx="28" cy="158" r="10" fill="#c88246"/><circle cx="208" cy="172" r="11" fill="#c88246"/><circle cx="212" cy="158" r="10" fill="#c88246"/><rect x="74" y="40" width="92" height="106" rx="12" fill="#090a0d" stroke="#d99454" stroke-width="4"/><text x="120" y="114" text-anchor="middle" fill="#e59d5c" font-family="Arial Black, sans-serif" font-size="64" font-weight="900">14</text><text x="120" y="206" text-anchor="middle" fill="#e59d5c" font-family="Georgia, serif" font-style="italic" font-size="38">Gabella</text></svg>');
+
+  function localTodayStr() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + d;
+  }
+  function currentTimeStr() { return new Date().toTimeString().slice(0, 5); }
+  const todayStr = localTodayStr();
+
+  function loadInitialState() {
+    let raw = null;
+    try {
+      raw = JSON.parse(localStorage.getItem("caja_taxi_final_v1") || localStorage.getItem("caja_taxi_v1") || "null");
+    } catch (err) {
+      raw = null;
+    }
+    if (raw && raw.people && Array.isArray(raw.people) && raw.people.length) {
+      return {
+        license: raw.license || "LICENCIA 14",
+        avatar: raw.avatar || DEFAULT_AVATAR,
+        activePersonId: raw.activePersonId || raw.people[0].id,
+        people: raw.people
+      };
+    }
+    return {
+      license: "LICENCIA 14",
+      avatar: DEFAULT_AVATAR,
+      activePersonId: "p1",
+      people: [
+        { id: "p1", name: "Fran", rides: [], expenses: [] },
+        { id: "p2", name: "Chófer", rides: [], expenses: [] }
+      ]
+    };
+  }
+
+  let state = loadInitialState();
+  let activeField = "val1";
+  let padStrings = { val1: "", val2: "" };
+  let isEditingLicense = false;
+
+  function getActivePerson() {
+    let found = state.people.find(item => item.id === state.activePersonId);
+    if (!found && state.people.length) {
+      found = state.people[0];
+      state.activePersonId = found.id;
+    }
+    return found;
+  }
+
+  function slugName(name) {
+    return (name || "Persona").trim().replace(/\s+/g, "-").replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]/g, "");
+  }
+
+  function persistOnly() {
+    try {
+      localStorage.setItem("caja_taxi_final_v1", JSON.stringify(state));
+      const el = document.getElementById("saveStatus");
+      if (el) el.textContent = "Guardado " + currentTimeStr();
+    } catch (e) {
+      const el = document.getElementById("saveStatus");
+      if (el) el.textContent = "Haz copia JSON";
+    }
+  }
+
+  function save() {
+    persistOnly();
+    render();
+  }
+
+  function fmt(n) { return (Number(n) || 0).toFixed(2).replace(".", ",") + " €"; }
+  function parsePad(str) {
+    if (!str) return 0;
+    const v = parseFloat(String(str).replace(",", "."));
+    return isNaN(v) ? 0 : v;
+  }
+
+  function setPaymentMethod(method) {
+    document.getElementById("rideMethod").value = method;
+    document.getElementById("btnPayCash").classList.toggle("active-cash", method === "Efectivo");
+    document.getElementById("btnPayCard").classList.toggle("active-card", method === "Tarjeta");
+  }
+
+  function setEntryMode(mode) {
+    document.getElementById("tipMode").value = mode === "meter" ? "meter" : "total";
+    document.getElementById("modeBtnMeter").classList.toggle("active", mode === "meter");
+    document.getElementById("modeBtnTotal").classList.toggle("active", mode !== "meter");
+    updateTipPreview();
+  }
+
+  function selectActiveField(field) {
+    activeField = field;
+    document.getElementById("fieldTab1").classList.toggle("active-field", field === "val1");
+    document.getElementById("fieldTab2").classList.toggle("active-field", field === "val2");
+  }
+
+  function pressKey(ch) {
+    let cur = padStrings[activeField] || "";
+    if (ch === ",") {
+      if (cur.includes(",") || cur.includes(".")) return;
+      cur = cur === "" ? "0," : cur + ",";
+    } else {
+      const parts = cur.split(",");
+      if (parts.length === 2 && parts[1].length >= 2) return;
+      if (cur === "0") cur = ch;
+      else cur += ch;
+    }
+    padStrings[activeField] = cur;
+    document.getElementById(activeField === "val1" ? "rideFare" : "rideTip").value = cur;
+    updateTipPreview();
+  }
+
+  function pressBack() {
+    let cur = padStrings[activeField] || "";
+    cur = cur.slice(0, -1);
+    padStrings[activeField] = cur;
+    document.getElementById(activeField === "val1" ? "rideFare" : "rideTip").value = cur;
+    updateTipPreview();
+  }
+
+  function syncFromInputs() {
+    padStrings.val1 = document.getElementById("rideFare").value;
+    padStrings.val2 = document.getElementById("rideTip").value;
+    updateTipPreview();
+  }
+
+  function switchTab(t) {
+    ["dia", "resumen", "gastos", "asesor"].forEach(id => {
+      document.getElementById("panel-" + id).classList.toggle("hidden", id !== t);
+      document.getElementById("tab-" + id).classList.toggle("active", id === t);
+    });
+  }
+
+  function goToday() { document.getElementById("workDate").value = todayStr; render(); }
+
+  function clearCalc() {
+    padStrings = { val1: "", val2: "" };
+    document.getElementById("rideFare").value = "";
+    document.getElementById("rideTip").value = "";
+    selectActiveField("val1");
+    updateTipPreview();
+  }
+
+  function getComputedRideValues() {
+    const mode = document.getElementById("tipMode").value;
+    const v1 = parsePad(padStrings.val1 || document.getElementById("rideFare").value);
+    const v2 = parsePad(padStrings.val2 || document.getElementById("rideTip").value);
+    if (mode === "meter") {
+      return { fare: v1, tip: 0, total: v1 };
+    }
+    const fare = v1;
+    const total = v2 > 0 ? v2 : v1;
+    const tip = Math.max(0, +(total - fare).toFixed(2));
+    return { fare, tip, total: Math.max(fare, total) };
+  }
+
+  function updateTipPreview() {
+    const mode = document.getElementById("tipMode").value;
+    if (mode === "meter") {
+      document.getElementById("fareLabel").textContent = "Importe real taxímetro (€)";
+      document.getElementById("tipLabel").textContent = "Propina (€)";
+      document.getElementById("rideTip").placeholder = "0,00";
+    } else {
+      document.getElementById("fareLabel").textContent = "Importe real taxímetro (€)";
+      document.getElementById("tipLabel").textContent = "Total cobrado al cliente (€)";
+      document.getElementById("rideTip").placeholder = "0,00";
+    }
+    const v1Str = padStrings.val1;
+    const v2Str = padStrings.val2;
+    document.getElementById("dispVal1").textContent = v1Str ? v1Str + " €" : fmt(parsePad(v1Str));
+    document.getElementById("dispVal2").textContent = mode === "meter" ? fmt(0) : (v2Str ? v2Str + " €" : fmt(parsePad(v2Str)));
+    const { fare, tip, total } = getComputedRideValues();
+    document.getElementById("tipPreview").textContent = "Total cobrado: " + fmt(total) + " · Taxímetro: " + fmt(fare) + " · Propina: " + fmt(tip);
+  }
+
+  function addRide() {
+    const p = getActivePerson();
+    const date = document.getElementById("workDate").value || todayStr;
+    const method = document.getElementById("rideMethod").value;
+    const { fare, tip, total } = getComputedRideValues();
+    if (total <= 0 && fare <= 0) return;
+    p.rides.unshift({ id: Date.now(), date, time: currentTimeStr(), method, fare, tip });
+    clearCalc();
+    save();
+  }
+
+  function delRide(id) {
+    const p = getActivePerson();
+    p.rides = p.rides.filter(r => r.id !== id);
+    save();
+  }
+
+  function addExpense() {
+    const p = getActivePerson();
+    const date = document.getElementById("expDate").value || document.getElementById("workDate").value || todayStr;
+    const type = document.getElementById("expType").value;
+    const amount = parseFloat(document.getElementById("expAmount").value) || 0;
+    const note = document.getElementById("expNote").value.trim();
+    if (amount <= 0) return;
+    p.expenses.unshift({ id: Date.now(), date, type, amount, note });
+    document.getElementById("expAmount").value = "";
+    document.getElementById("expNote").value = "";
+    save();
+  }
+
+  function delExpense(id) {
+    const p = getActivePerson();
+    p.expenses = p.expenses.filter(x => x.id !== id);
+    save();
+  }
+
+  function weekBounds(dStr) {
+    const d = new Date(dStr + "T12:00:00");
+    const day = (d.getDay() + 6) % 7;
+    const start = new Date(d); start.setDate(d.getDate() - day);
+    const end = new Date(start); end.setDate(start.getDate() + 6);
+    const toISO = dt => dt.getFullYear() + "-" + String(dt.getMonth()+1).padStart(2,"0") + "-" + String(dt.getDate()).padStart(2,"0");
+    return { startStr: toISO(start), endStr: toISO(end) };
+  }
+
+  function openLicenseEditor() {
+    isEditingLicense = true;
+    const titleEl = document.getElementById("licenseDisplay");
+    const inputEl = document.getElementById("licenseEditInput");
+    const btnEl = document.getElementById("btnEditLicense");
+    titleEl.classList.add("hidden");
+    inputEl.classList.remove("hidden");
+    inputEl.value = state.license;
+    btnEl.textContent = "✓ OK";
+    setTimeout(() => { inputEl.focus(); inputEl.select(); }, 30);
+  }
+
+  function commitLicenseEdit() {
+    const inputEl = document.getElementById("licenseEditInput");
+    const titleEl = document.getElementById("licenseDisplay");
+    const btnEl = document.getElementById("btnEditLicense");
+    const val = inputEl.value.trim();
+    if (val) state.license = val;
+    isEditingLicense = false;
+    inputEl.classList.add("hidden");
+    titleEl.classList.remove("hidden");
+    btnEl.textContent = "✏️ Lic.";
+    save();
+  }
+
+  function renderLicenseHeader() {
+    const titleEl = document.getElementById("licenseDisplay");
+    const inputEl = document.getElementById("licenseEditInput");
+    const btnEl = document.getElementById("btnEditLicense");
+    titleEl.textContent = state.license;
+    if (isEditingLicense) {
+      titleEl.classList.add("hidden");
+      inputEl.classList.remove("hidden");
+      btnEl.textContent = "✓ OK";
+    } else {
+      inputEl.classList.add("hidden");
+      titleEl.classList.remove("hidden");
+      btnEl.textContent = "✏️ Lic.";
+    }
+  }
+
+  function syncComboInputValue() {
+    const p = getActivePerson();
+    const combo = document.getElementById("personComboInput");
+    const datalist = document.getElementById("personNameOptions");
+    datalist.innerHTML = state.people.map(item => '<option value="' + item.name.replace(/"/g, "&quot;") + '"></option>').join("");
+    if (document.activeElement !== combo) {
+      combo.value = p.name;
+    }
+    document.getElementById("activeProfileLabel").textContent = "Facturación " + p.name;
+    document.getElementById("exportProfileName").textContent = "Facturación " + p.name;
+  }
+
+  function handleComboChangeOrInput(isFinal) {
+    const combo = document.getElementById("personComboInput");
+    const trimmed = combo.value.trim();
+    if (!trimmed) return;
+    const existing = state.people.find(item => item.name.toLowerCase() === trimmed.toLowerCase());
+    if (existing) {
+      state.activePersonId = existing.id;
+      existing.name = trimmed;
+    } else {
+      getActivePerson().name = trimmed;
+    }
+    persistOnly();
+    document.getElementById("activeProfileLabel").textContent = "Facturación " + trimmed;
+    document.getElementById("exportProfileName").textContent = "Facturación " + trimmed;
+    if (isFinal) render();
+  }
+
+  function render() {
+    const p = getActivePerson();
+    const selDate = document.getElementById("workDate").value || todayStr;
+    const selMonth = selDate.slice(0, 7);
+    const wb = weekBounds(selDate);
+
+    document.getElementById("avatarImg").src = state.avatar || DEFAULT_AVATAR;
+    renderLicenseHeader();
+    syncComboInputValue();
+    document.getElementById("exportLicenseName").textContent = state.license;
+
+    const dRides = p.rides.filter(r => r.date === selDate);
+    const dFare = dRides.reduce((s, r) => s + r.fare, 0);
+    const dTip = dRides.reduce((s, r) => s + r.tip, 0);
+    const dTotal = dFare + dTip;
+
+    const dCashFare = dRides.filter(r => r.method === "Efectivo").reduce((s, r) => s + r.fare, 0);
+    const dCashTip = dRides.filter(r => r.method === "Efectivo").reduce((s, r) => s + r.tip, 0);
+    const dCash = dCashFare + dCashTip;
+
+    const dCardFare = dRides.filter(r => r.method === "Tarjeta").reduce((s, r) => s + r.fare, 0);
+    const dCardTip = dRides.filter(r => r.method === "Tarjeta").reduce((s, r) => s + r.tip, 0);
+    const dCard = dCardFare + dCardTip;
+
+    const dExp = p.expenses.filter(x => x.date === selDate).reduce((s, x) => s + x.amount, 0);
+
+    document.getElementById("dayTotalMeter").textContent = fmt(dTotal);
+    document.getElementById("dayMeterSub").textContent = "Taxímetro: " + fmt(dFare) + " · Propinas: " + fmt(dTip) + " · " + dRides.length + " carrera" + (dRides.length === 1 ? "" : "s");
+    document.getElementById("dayCard").textContent = fmt(dCard);
+    document.getElementById("dayCardSub").textContent = "Tax.: " + fmt(dCardFare) + " · Prop.: " + fmt(dCardTip);
+    document.getElementById("dayCash").textContent = fmt(dCash);
+    document.getElementById("dayCashSub").textContent = "Tax.: " + fmt(dCashFare) + " · Prop.: " + fmt(dCashTip);
+    document.getElementById("dayTips").textContent = fmt(dTip);
+    document.getElementById("dayExpenses").textContent = fmt(dExp);
+    document.getElementById("dayNetSub").textContent = "Neto: " + fmt(dTotal - dExp);
+    document.getElementById("calcCount").textContent = dRides.length + " carrera" + (dRides.length === 1 ? "" : "s");
+
+    const wRides = p.rides.filter(r => r.date >= wb.startStr && r.date <= wb.endStr);
+    const wTotal = wRides.reduce((s, r) => s + r.fare + r.tip, 0);
+    const wFare = wRides.reduce((s, r) => s + r.fare, 0);
+    const wCardTotal = wRides.filter(r => r.method === "Tarjeta").reduce((s, r) => s + r.fare + r.tip, 0);
+    const wExp = p.expenses.filter(x => x.date >= wb.startStr && x.date <= wb.endStr).reduce((s, x) => s + x.amount, 0);
+
+    document.getElementById("weekTotal").textContent = fmt(wTotal);
+    document.getElementById("weekRange").textContent = wb.startStr + " a " + wb.endStr;
+    document.getElementById("weekPay").textContent = wFare.toFixed(2).replace(".", ",") + " € / " + wCardTotal.toFixed(2).replace(".", ",") + " €";
+    document.getElementById("weekExp").textContent = fmt(wExp);
+    document.getElementById("weekNet").textContent = fmt(wTotal - wExp);
+
+    const mRides = p.rides.filter(r => r.date.startsWith(selMonth));
+    const mTotal = mRides.reduce((s, r) => s + r.fare + r.tip, 0);
+    const mFare = mRides.reduce((s, r) => s + r.fare, 0);
+    const mCardTotal = mRides.filter(r => r.method === "Tarjeta").reduce((s, r) => s + r.fare + r.tip, 0);
+    const mExp = p.expenses.filter(x => x.date.startsWith(selMonth)).reduce((s, x) => s + x.amount, 0);
+
+    document.getElementById("monthTotal").textContent = fmt(mTotal);
+    document.getElementById("monthLabel").textContent = selMonth;
+    document.getElementById("monthPay").textContent = mFare.toFixed(2).replace(".", ",") + " € / " + mCardTotal.toFixed(2).replace(".", ",") + " €";
+    document.getElementById("monthExp").textContent = fmt(mExp);
+    document.getElementById("monthNet").textContent = fmt(mTotal - mExp);
+
+    document.getElementById("expDay").textContent = fmt(dExp);
+    document.getElementById("expWeek").textContent = fmt(wExp);
+    document.getElementById("expMonth").textContent = fmt(mExp);
+
+    document.getElementById("ridesBody").innerHTML = dRides.map(r => (
+      '<tr>' +
+        '<td>' + (r.time || "--:--") + '</td>' +
+        '<td>' + (r.method === "Efectivo" ? "💵 Efec." : "💳 Tarj.") + '</td>' +
+        '<td>' + fmt(r.fare) + '</td>' +
+        '<td>' + fmt(r.tip) + '</td>' +
+        '<td><strong>' + fmt(r.fare + r.tip) + '</strong></td>' +
+        '<td><button type="button" class="danger" data-del-ride="' + r.id + '">✕</button></td>' +
+      '</tr>'
+    )).join("") || '<tr><td colspan="6" class="sub">Sin carreras hoy</td></tr>';
+
+    document.getElementById("expensesBody").innerHTML = p.expenses.map(x => (
+      '<tr>' +
+        '<td>' + x.date + '</td>' +
+        '<td>' + x.type + '</td>' +
+        '<td>' + (x.note || "-") + '</td>' +
+        '<td>' + fmt(x.amount) + '</td>' +
+        '<td><button type="button" class="danger" data-del-exp="' + x.id + '">✕</button></td>' +
+      '</tr>'
+    )).join("") || '<tr><td colspan="5" class="sub">Sin gastos</td></tr>';
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+  }
+
+  function exportDaySummary() {
+    const p = getActivePerson();
+    const selDate = document.getElementById("workDate").value || todayStr;
+    const dRides = p.rides.filter(r => r.date === selDate);
+    const dExp = p.expenses.filter(x => x.date === selDate);
+    const cob = dRides.reduce((s, r) => s + r.fare + r.tip, 0);
+    const tax = dRides.reduce((s, r) => s + r.fare, 0);
+    const prop = dRides.reduce((s, r) => s + r.tip, 0);
+    const cardTot = dRides.filter(r => r.method === "Tarjeta").reduce((s, r) => s + r.fare + r.tip, 0);
+    const gas = dExp.reduce((s, x) => s + x.amount, 0);
+    const txt = [
+      "FACTURACIÓN " + p.name.toUpperCase() + " — CIERRE DIARIO (" + state.license + ") — " + selDate,
+      "Total general de todo: " + fmt(cob),
+      "Total real taxímetro: " + fmt(tax),
+      "Total tarjeta (TPV): " + fmt(cardTot),
+      "Total propinas: " + fmt(prop),
+      "Total gastos combustible y lavado: " + fmt(gas),
+      "Neto: " + fmt(cob - gas),
+      "Carreras: " + dRides.length
+    ].join("\n");
+    downloadFile("Facturacion-" + slugName(p.name) + "-cierre-" + selDate + ".txt", txt, "text/plain;charset=utf-8;");
+  }
+
+  function exportCSV() {
+    const p = getActivePerson();
+    const m = document.getElementById("reportMonth").value || todayStr.slice(0, 7);
+    const rows = [["Facturacion", "Facturación " + p.name], ["Tipo", "Fecha", "Metodo", "Taximetro", "Propina", "Total_Cobrado"]];
+    p.rides.filter(r => r.date.startsWith(m)).forEach(r => rows.push(["Carrera", r.date, r.method, r.fare.toFixed(2), r.tip.toFixed(2), (r.fare + r.tip).toFixed(2)]));
+    p.expenses.filter(x => x.date.startsWith(m)).forEach(x => rows.push(["Gasto", x.date, (x.type + " " + (x.note || "")).trim(), (-x.amount).toFixed(2), "0.00", (-x.amount).toFixed(2)]));
+    const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(";")).join("\n");
+    downloadFile("Facturacion-" + slugName(p.name) + "-" + m + ".csv", "\uFEFF" + csv, "text/csv;charset=utf-8;");
+  }
+
+  function exportWord() {
+    const p = getActivePerson();
+    const m = document.getElementById("reportMonth").value || todayStr.slice(0, 7);
+    const rides = p.rides.filter(r => r.date.startsWith(m));
+    const exps = p.expenses.filter(x => x.date.startsWith(m));
+    const cob = rides.reduce((s, r) => s + r.fare + r.tip, 0);
+    const prop = rides.reduce((s, r) => s + r.tip, 0);
+    const cardTot = rides.filter(r => r.method === "Tarjeta").reduce((s, r) => s + r.fare + r.tip, 0);
+    const gas = exps.reduce((s, x) => s + x.amount, 0);
+    const html = '<html><head><meta charset="utf-8"></head><body>' +
+      '<h2>Facturación ' + p.name + ' — ' + state.license + '</h2>' +
+      '<p><strong>Mes:</strong> ' + m + '</p>' +
+      '<p><strong>Total general de todo:</strong> ' + fmt(cob) + ' | <strong>Total tarjeta (TPV):</strong> ' + fmt(cardTot) + ' | <strong>Total propinas:</strong> ' + fmt(prop) + '</p>' +
+      '<p><strong>Total gastos combustible y lavado:</strong> ' + fmt(gas) + ' | <strong>Neto:</strong> ' + fmt(cob - gas) + '</p>' +
+      '</body></html>';
+    downloadFile("Facturacion-" + slugName(p.name) + "-" + m + ".doc", html, "application/msword");
+  }
+
+  function exportJSON() {
+    const p = getActivePerson();
+    downloadFile("Facturacion-" + slugName(p.name) + "-copia-" + todayStr + ".json", JSON.stringify(state, null, 2), "application/json");
+  }
+
+  function importJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (parsed && Array.isArray(parsed.people) && parsed.people.length) {
+          state = {
+            license: parsed.license || "LICENCIA 14",
+            avatar: parsed.avatar || DEFAULT_AVATAR,
+            activePersonId: parsed.activePersonId || parsed.people[0].id,
+            people: parsed.people
+          };
+          save();
+          alert("Copia de seguridad restaurada.");
+        }
+      } catch (err) {
+        alert("Archivo de copia no válido.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function shareApp() {
+    const p = getActivePerson();
+    const url = window.location.href;
+    if (navigator.share) navigator.share({ title: "Facturación " + p.name + " — " + state.license, url }).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => alert("Enlace copiado: " + url));
+    else alert("Enlace: " + url);
+  }
+
+  const avatarBox = document.getElementById("avatarBox");
+  const avatarInput = document.getElementById("avatarInput");
+  avatarBox.addEventListener("click", () => { avatarInput.value = ""; avatarInput.click(); });
+  avatarBox.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); avatarInput.value = ""; avatarInput.click(); }
+  });
+  avatarInput.addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { state.avatar = reader.result; save(); avatarInput.value = ""; };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("btnResetAvatar").addEventListener("click", () => { state.avatar = DEFAULT_AVATAR; save(); });
+
+  const licenseEditInput = document.getElementById("licenseEditInput");
+  document.getElementById("btnEditLicense").addEventListener("click", () => {
+    if (isEditingLicense) commitLicenseEdit(); else openLicenseEditor();
+  });
+  licenseEditInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); commitLicenseEdit(); }
+    else if (e.key === "Escape") { isEditingLicense = false; renderLicenseHeader(); }
+  });
+  licenseEditInput.addEventListener("blur", () => { if (isEditingLicense) commitLicenseEdit(); });
+
+  const comboInput = document.getElementById("personComboInput");
+  comboInput.addEventListener("input", () => handleComboChangeOrInput(false));
+  comboInput.addEventListener("change", () => handleComboChangeOrInput(true));
+  comboInput.addEventListener("blur", () => handleComboChangeOrInput(true));
+  comboInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); handleComboChangeOrInput(true); comboInput.blur(); }
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+  document.getElementById("workDate").addEventListener("change", render);
+  document.getElementById("btnGoToday").addEventListener("click", goToday);
+
+  document.getElementById("btnPayCash").addEventListener("click", () => setPaymentMethod("Efectivo"));
+  document.getElementById("btnPayCard").addEventListener("click", () => setPaymentMethod("Tarjeta"));
+  document.getElementById("modeBtnMeter").addEventListener("click", () => setEntryMode("meter"));
+  document.getElementById("modeBtnTotal").addEventListener("click", () => setEntryMode("total"));
+
+  document.getElementById("fieldTab1").addEventListener("click", () => selectActiveField("val1"));
+  document.getElementById("fieldTab2").addEventListener("click", () => selectActiveField("val2"));
+  document.getElementById("rideFare").addEventListener("focus", () => selectActiveField("val1"));
+  document.getElementById("rideTip").addEventListener("focus", () => selectActiveField("val2"));
+  document.getElementById("rideFare").addEventListener("input", syncFromInputs);
+  document.getElementById("rideTip").addEventListener("input", syncFromInputs);
+
+  document.querySelectorAll(".key-btn[data-key]").forEach(btn => {
+    btn.addEventListener("click", () => pressKey(btn.dataset.key));
+  });
+  document.getElementById("btnKeyBack").addEventListener("click", pressBack);
+  document.getElementById("btnAddRide").addEventListener("click", addRide);
+  document.getElementById("btnClearCalc").addEventListener("click", clearCalc);
+  document.getElementById("btnExportDay").addEventListener("click", exportDaySummary);
+
+  document.getElementById("ridesBody").addEventListener("click", e => {
+    const btn = e.target.closest("[data-del-ride]");
+    if (btn) delRide(Number(btn.dataset.delRide));
+  });
+  document.getElementById("btnAddExpense").addEventListener("click", addExpense);
+  document.getElementById("expensesBody").addEventListener("click", e => {
+    const btn = e.target.closest("[data-del-exp]");
+    if (btn) delExpense(Number(btn.dataset.delExp));
+  });
+
+  document.getElementById("btnExportCSV").addEventListener("click", exportCSV);
+  document.getElementById("btnExportWord").addEventListener("click", exportWord);
+  document.getElementById("btnExportJSON").addEventListener("click", exportJSON);
+  document.getElementById("btnShareApp").addEventListener("click", shareApp);
+  document.getElementById("importJsonInput").addEventListener("change", importJSON);
+
+  document.getElementById("workDate").value = todayStr;
+  document.getElementById("expDate").value = todayStr;
+  document.getElementById("reportMonth").value = todayStr.slice(0, 7);
+  updateTipPreview();
+  render();
+})();
+</script>
+</body>
+</html>
